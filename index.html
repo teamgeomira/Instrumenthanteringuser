@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Mina Instrument - Team Geomira AB</title>
-    <link rel="icon" href="favicon.png" type="image/png">
+    
+    <meta name="theme-color" content="#7030a0">
+    <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/400.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/600.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/700.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -72,13 +78,15 @@
         }
         .action-buttons { display: flex; gap: 12px; align-items: center; }
     </style>
+    <link rel="stylesheet" href="css/gm-theme.css?v=2.0.0">
 </head>
-<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+<body class="min-h-screen gm">
     <!-- Login Modal -->
     <div id="loginModal" class="modal" style="display: block;">
         <div class="modal-content max-w-md">
             <div class="text-center mb-6">
-                <h2 class="text-2xl font-bold text-gray-800">Mina Instrument</h2>
+                <div class="gm-login-logo"><img src="assets/geomira-mark.png" alt="Team Geomira"></div>
+                <h2 class="text-2xl font-bold text-gray-800" style="letter-spacing:-.02em">Mina Instrument</h2>
                 <p class="text-gray-600">Team Geomira AB</p>
             </div>
             <div id="loginForm">
@@ -102,35 +110,45 @@
 
     <!-- Huvudapplikation -->
     <div id="mainApp" class="hidden container mx-auto px-4 py-6">
-        <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl p-6 mb-8 flex flex-wrap justify-between items-center gap-4">
-            <div>
-                <h1 class="text-2xl font-bold">Mina Instrument</h1>
-                <p>Kalibreringar och serviceöversikt</p>
-            </div>
-            <div class="flex gap-3 items-center">
-                <span id="userName" class="bg-white/20 px-3 py-1 rounded-full"></span>
-                <a href="https://teamgeomira.github.io/Tidbok/" target="_blank" class="bg-blue-500 hover:bg-blue-600 transition-colors px-3 py-1 rounded-full text-sm flex items-center gap-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                    </svg>
-                    Home
-                </a>
-                <button onclick="logout()" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">Logga ut</button>
+        <header class="gm-topbar">
+            <a class="gm-brand" href="./">
+                <img src="assets/geomira-mark.png" alt="">
+                <div><div class="gm-brand-name">Mina <b>instrument</b></div><div class="gm-brand-sub">Team Geomira AB</div></div>
+            </a>
+            <nav class="gm-apps" aria-label="Geomira-appar">
+                <a href="https://teamgeomira.github.io/Tidbok/" target="_blank" rel="noopener">Tidbok</a>
+                <a href="https://teamgeomira.github.io/Korjournal/" target="_blank" rel="noopener">Körjournal</a>
+                <a href="https://teamgeomira.github.io/mf/" target="_blank" rel="noopener">MF Underlag</a>
+                <a href="https://teamgeomira.github.io/Instrumenthantering/">Administration</a>
+            </nav>
+            <div class="gm-actions">
+                <div class="gm-user"><span class="gm-avatar" id="gmAvatar">?</span><span id="userName" class="gm-user-name"></span></div>
+                <button onclick="logout()" class="gm-btn gm-btn-ghost-danger" title="Logga ut">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    <span class="gm-hide-sm">Logga ut</span>
+                </button>
             </div>
         </header>
+        <div class="gm-page-head">
+            <div>
+                <div class="gm-eyebrow">Kalibreringar och serviceöversikt</div>
+                <h1 class="gm-title" id="gmGreeting">Mina instrument</h1>
+                <div class="gm-date" id="gmDate"></div>
+            </div>
+        </div>
 
         <!-- Sammanfattning av varningar -->
         <div id="alertSummary" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6"></div>
 
         <!-- Statistik -->
         <div class="flex justify-between items-center mb-4">
-            <h2 class="text-lg font-semibold text-gray-700">Instrument</h2>
+            <h2 class="gm-section-title"><span class="gm-ico">🛰️</span>Instrument</h2>
             <span id="instrumentCount" class="instrument-count">0 instrument</span>
         </div>
 
         <!-- Rapportsektion -->
         <div class="report-filters mb-6">
-            <h2 class="text-lg font-bold mb-3">Rapporter</h2>
+            <h2 class="gm-section-title mb-4"><span class="gm-ico">📊</span>Rapporter</h2>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-sm font-medium">Instrumenttyp</label>
@@ -456,7 +474,7 @@
 
                 card.innerHTML = `
                     <div class="flex items-start gap-3">
-                        ${inst.iconUrl ? `<img src="${inst.iconUrl}" class="h-12 w-12 object-cover rounded-full" onerror="this.src='https://via.placeholder.com/48?text=?'">` : `<div class="h-12 w-12 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center text-2xl">${inst.type === 'gps' ? '📡' : '🔧'}</div>`}
+                        ${inst.iconUrl ? `<img src="${inst.iconUrl}" class="h-12 w-12 object-cover rounded-full" onerror="this.onerror=null;this.src='assets/icon-192.png'">` : `<div class="h-12 w-12 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center text-2xl">${inst.type === 'gps' ? '📡' : '🔧'}</div>`}
                         <div class="flex-1">
                             <div class="flex items-center gap-2">
                                 <h3 class="font-bold text-lg">${escapeHtml(displayName)}</h3>
@@ -803,14 +821,9 @@
         // ------------------------------
         // Utility functions
         // ------------------------------
-        function escapeHtml(str) { 
-            if (!str) return '';
-            return str.replace(/[&<>]/g, function(m){
-                if(m==='&') return '&amp;'; 
-                if(m==='<') return '&lt;'; 
-                if(m==='>') return '&gt;'; 
-                return m;
-            }); 
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
         
         function formatDate(iso) { 
@@ -863,6 +876,7 @@
             if (user) {
                 currentUser = user;
                 document.getElementById('userName').innerText = user.email;
+                gmRenderHead(user);
                 document.getElementById('loginModal').style.display = 'none';
                 document.getElementById('mainApp').classList.remove('hidden');
                 loadData();
@@ -907,6 +921,35 @@
         window.editCalibration = editCalibration;
         window.deleteCalibration = deleteCalibration;
         window.refreshInstrumentDetails = refreshInstrumentDetails;
+    </script>
+<footer class="gm-footer container mx-auto px-4" id="gmFooter" style="display:none">
+        <span>© <span id="gmYear"></span> Team Geomira AB · Mina instrument v2.0</span>
+        <span><a href="https://geomira.se/" target="_blank" rel="noopener">geomira.se</a></span>
+    </footer>
+    <script>
+        function gmRenderHead(user) {
+            try {
+                const email = (user && user.email) || '';
+                const first = ((user && user.displayName) || email.split('@')[0] || '').split(/[ ._-]/)[0];
+                const name = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+                document.getElementById('gmGreeting').textContent = name ? 'Hej, ' + name : document.getElementById('gmGreeting').textContent;
+                document.getElementById('gmAvatar').textContent = (name || email || '?').charAt(0).toUpperCase();
+                const t = new Date().toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' });
+                document.getElementById('gmDate').textContent = t.charAt(0).toUpperCase() + t.slice(1);
+                document.getElementById('gmYear').textContent = new Date().getFullYear();
+                document.getElementById('gmFooter').style.display = '';
+            } catch (e) {}
+        }
+        // Enter loggar in / registrerar
+        ['loginEmail', 'loginPassword'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); }); });
+        ['registerEmail', 'registerPassword', 'registerName'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('registerBtn').click(); }); });
+        // År i rapportfiltret: alltid aktuellt år ± 2 (tidigare fast 2024–2027)
+        (function () {
+            const sel = document.getElementById('reportCalYear'); if (!sel) return;
+            const y = new Date().getFullYear(); const keep = sel.querySelector('option[value="all"]');
+            sel.innerHTML = ''; if (keep) sel.appendChild(keep);
+            for (let v = y - 3; v <= y + 1; v++) { const o = document.createElement('option'); o.value = String(v); o.textContent = v; if (v === y) o.selected = true; sel.appendChild(o); }
+        })();
     </script>
 </body>
 </html>
